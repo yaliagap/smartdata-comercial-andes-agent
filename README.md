@@ -98,7 +98,7 @@ Las preguntas que una vendedora o un vendedor le hace al agente durante su turno
 
 - *«Un cliente quiere devolver un televisor que compró hace 20 días, ¿todavía puede?»*
 - *«¿En qué estado está el pedido P-1024?»*
-- *«¿Hay stock del colchón Andes Confort en la tienda de Miraflores?»*
+- *«¿Hay stock del Colchón Descanso Plus 2 plazas en Andes Miraflores? Si no, ¿en qué tienda hay?»*
 - *«¿Cuántos días de vacaciones me quedan y con cuánta anticipación debo pedirlos?»*
 
 ## ✍️ Arquitectura
