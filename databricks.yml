@@ -2,7 +2,7 @@
 #   dev  → recursos con prefijo "[dev <tu usuario>]" para probar
 #   prod → recursos con su nombre final
 bundle:
-  name: agente_proyecto   # TODO: cambia por el nombre de tu proyecto (minúsculas y guiones bajos)
+  name: comercial_andes_agente
 
 include:
   - resources/*.yml
@@ -10,11 +10,25 @@ include:
 variables:
   catalogo:
     description: Catálogo de Unity Catalog del proyecto
-    default: mi_catalogo          # TODO: tu catálogo
+    default: comercial_andes
   esquema:
-    description: Esquema donde viven las tablas del proyecto
+    description: Esquema de las tablas de la ingesta (bronze, silver, gold) y del índice
     default: conocimiento
+  volumen:
+    description: Volumen donde se copian los documentos de datos/proyecto/documentos
+    default: documentos
+  parser:
+    description: "auto (ai_parse_document y, si no está disponible, pypdf) · ai_parse_document · pypdf"
+    default: auto
+  endpoint_busqueda:
+    description: Endpoint de AI Search. Free Edition permite uno por cuenta
+    default: comercial-andes-busqueda
+  modelo_embeddings:
+    description: Modelo con el que el índice calcula los embeddings
+    default: databricks-qwen3-embedding-0-6b
 
+# Free Edition permite un solo índice de AI Search por cuenta: por eso dev y prod comparten
+# el esquema de la ingesta (y su índice). Lo que se separa por target son los jobs, el agente y la App.
 targets:
   dev:
     mode: development

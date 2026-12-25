@@ -1,10 +1,8 @@
-# Proyecto final · Agente de IA en Databricks
+# Comercial Andes · agente para colaboradores
 
-Plantilla del proyecto final del curso **IA Generativa en Databricks** de SmartData.
+Proyecto de referencia del curso **IA Generativa en Databricks** de SmartData, creado desde la plantilla [smartdata-agent-template-ai-gen-dtbr](https://github.com/yaliagap/smartdata-agent-template-ai-gen-dtbr).
 
-Con esta plantilla construyes, para el reto que te asignaron, un agente que responde preguntas sobre los documentos de una empresa y consulta sus datos. El agente se despliega en Databricks Free Edition como un proyecto de código.
-
-> **Antes de empezar:** borra las secciones marcadas con 🧭 cuando ya no las necesites y completa las marcadas con ✍️.
+Es un agente interno para los colaboradores de Comercial Andes, una cadena de tiendas ficticia: responde con las políticas de la empresa y consulta pedidos, stock y vacaciones. Se construye en clase, sesión por sesión; tu proyecto sigue los mismos pasos con tu propio reto.
 
 ---
 
@@ -21,6 +19,7 @@ Con esta plantilla construyes, para el reto que te asignaron, un agente que resp
 |---|---|---|
 | `databricks.yml` y `resources/` | El bundle: jobs, pipeline y App definidos como código | Tú |
 | `src/ingesta/` | Parseo, limpieza, chunks e índice de búsqueda | Viene lista: solo configúrala |
+| `tests/` | Pruebas de la lógica de `src/`, que corren sin Databricks | Viene con las de la ingesta; suma las tuyas |
 | `src/agente/` | El agente, su configuración y sus herramientas | Tú |
 | `src/evaluacion/` | Tus scorers: reglas de código, Guidelines y jueces LLM | Tú |
 | `app/` | La interfaz de chat (Databricks App) | Tú, con la UI que prefieras |
@@ -40,6 +39,31 @@ Con esta plantilla construyes, para el reto que te asignaron, un agente que resp
 | `03_despliegue` | Registra el agente en Unity Catalog y lo despliega en un endpoint |
 | `04_evaluacion` | Crea el dataset de evaluación y corre los scorers |
 | `99_limpieza` | Borra lo que creaste para liberar las cuotas de Free Edition |
+
+## 🧭 La ingesta (ya viene lista)
+
+El job `ingesta_documentos` hace lo que viste en las sesiones 8 a 10, en cinco tareas:
+
+| Tarea | Qué hace | Tabla que deja |
+|---|---|---|
+| `preparar` | Crea el esquema y el volumen, y copia `datos/proyecto/documentos/` | — |
+| `bronze` | Lee cada PDF con pypdf y, si está disponible, con `ai_parse_document` | `documentos_bronze` |
+| `silver` | Convierte cada documento en Markdown limpio, con sus secciones | `documentos_silver` |
+| `gold` | Corta por sección y antepone `[documento › sección]` a cada chunk | `documentos_chunks_gold` |
+| `indice` | Crea el índice gestionado de AI Search o lo sincroniza | `documentos_chunks_indice` |
+
+Para usarla:
+
+1. Pon tus PDF en `datos/proyecto/documentos/`.
+2. Completa los `TODO` de `databricks.yml`: catálogo y endpoint de AI Search.
+3. Despliega el bundle y corre el job `ingesta_documentos`.
+
+La lógica vive en `src/ingesta/transformaciones.py` y tiene pruebas en `tests/`. Para correrlas en tu computadora:
+
+```bash
+pip install pytest langchain-text-splitters==1.2.0
+pytest tests/
+```
 
 ## 🧭 Cómo desplegar
 
@@ -70,16 +94,21 @@ databricks bundle deploy -t dev
 
 ## ✍️ ¿Qué preguntas responde este proyecto?
 
-Escribe aquí, con ejemplos reales, lo que tu agente le resuelve a sus usuarios. Empieza por esto: si no puedes escribirlo, todavía no sabes qué estás construyendo.
+Las preguntas que una vendedora o un vendedor le hace al agente durante su turno:
 
-- *«…»*
-- *«…»*
-- *«…»*
+- *«Un cliente quiere devolver un televisor que compró hace 20 días, ¿todavía puede?»*
+- *«¿En qué estado está el pedido P-1024?»*
+- *«¿Hay stock del colchón Andes Confort en la tienda de Miraflores?»*
+- *«¿Cuántos días de vacaciones me quedan y con cuánta anticipación debo pedirlos?»*
 
 ## ✍️ Arquitectura
 
-Agrega el diagrama de tu proyecto en `docs/` y enlázalo aquí.
+El diagrama interactivo y su versión editable se agregan en `docs/` a medida que avanza el curso.
 
 ## ✍️ Decisiones
 
-Explica brevemente qué elegiste y por qué: estrategia de chunks, herramientas del agente, cómo generaste el dataset de evaluación y qué scorers usaste.
+- **Chunks por estructura:** cada sección de una política es un chunk (o varios, si es larga), con el prefijo `[documento › sección]`. Así un chunk nunca mezcla dos reglas y la respuesta puede citar de dónde salió.
+- **Parser:** `auto`. Si `ai_parse_document` no está disponible en el workspace, la ingesta usa pypdf y deduce las secciones de los títulos numerados.
+- **Índice gestionado:** el índice calcula los embeddings con Qwen3 0.6B; el agente busca con texto.
+
+> ⚠️ El job de ingesta escribe en `comercial_andes.conocimiento`, el mismo esquema que construimos en las sesiones 8 a 10. Al correrlo, reemplaza esos chunks y sincroniza el índice que usa el agente.
