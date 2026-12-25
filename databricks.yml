@@ -1,0 +1,26 @@
+# Bundle del proyecto final. Un solo workspace (Free Edition) con dos targets:
+#   dev  → recursos con prefijo "[dev <tu usuario>]" para probar
+#   prod → recursos con su nombre final
+bundle:
+  name: agente_proyecto   # TODO: cambia por el nombre de tu proyecto (minúsculas y guiones bajos)
+
+include:
+  - resources/*.yml
+
+variables:
+  catalogo:
+    description: Catálogo de Unity Catalog del proyecto
+    default: mi_catalogo          # TODO: tu catálogo
+  esquema:
+    description: Esquema donde viven las tablas del proyecto
+    default: conocimiento
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

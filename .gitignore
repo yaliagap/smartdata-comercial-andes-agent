@@ -1,0 +1,15 @@
+# Databricks bundle state
+.databricks/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Secrets: never commit them. Use a Databricks secret scope instead.
+.env
+*.env
+credentials*
+*token*
+*.pem
