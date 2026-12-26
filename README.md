@@ -67,6 +67,22 @@ pip install pytest langchain-text-splitters==1.2.0
 pytest tests/
 ```
 
+## 🧭 Las credenciales del agente
+
+El agente usa **su propio service principal** (nunca tu usuario) para lo que la autenticación automática no
+cubre: el model service del LLM, el Prompt Registry y Lakebase. Sus credenciales viven en un **secret scope**:
+
+- `resources/secretos.yml` declara el scope y sus permisos: `<bundle>_dev` en dev y `<bundle>` en prod.
+- Los **valores** no van en el bundle ni en el repositorio. Después del primer `bundle deploy`, cárgalos una vez:
+
+  ```bash
+  databricks secrets put-secret <scope> sp_client_id --string-value <client id del service principal>
+  databricks secrets put-secret <scope> sp_client_secret      # pide el valor sin dejarlo en el historial
+  ```
+
+- El endpoint los lee como `{{secrets/<scope>/sp_client_id}}`. Un scope por agente: así se revocan y rotan
+  por separado. No reutilices el scope `copiloto_andes` del curso.
+
 ## 🧭 Cómo desplegar
 
 **Desde el workspace (recomendado):** abre `databricks.yml` en tu Git folder, haz clic en el ícono de **Deployments**, elige el target y haz clic en **Deploy**. No necesitas instalar nada.
