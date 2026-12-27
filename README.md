@@ -34,6 +34,7 @@ Es un agente interno para los colaboradores de Comercial Andes, una cadena de ti
 | Notebook | Para qué |
 |---|---|
 | `00_setup` | Crea el catálogo, los esquemas y el volumen, y carga `datos/proyecto/` |
+| `00_identidad` | Crea la identidad del agente: Lakebase, su service principal y el secret scope `copiloto_andes`. Una vez por workspace |
 | `01_ingesta` | Corre la ingesta de documentos y crea el índice |
 | `02_agente` | Prueba el agente en el notebook |
 | `03_despliegue` | Registra el agente en Unity Catalog y lo despliega en un endpoint |
