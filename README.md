@@ -48,7 +48,7 @@ El job `ingesta_documentos` hace lo que viste en las sesiones 8 a 10, en cinco t
 
 | Tarea | Qué hace | Tabla que deja |
 |---|---|---|
-| `preparar` | Crea el esquema y el volumen, y copia `datos/proyecto/documentos/` | — |
+| `preparar` | Crea el esquema y el volumen, y deja el volumen igual a `datos/proyecto/documentos/`: copia lo nuevo y borra lo que ya no está | — |
 | `bronze` | Lee cada PDF con pypdf y, si está disponible, con `ai_parse_document` | `documentos_bronze` |
 | `silver` | Convierte cada documento en Markdown limpio, con sus secciones | `documentos_silver` |
 | `gold` | Corta por sección y antepone `[documento › sección]` a cada chunk | `documentos_chunks_gold` |
