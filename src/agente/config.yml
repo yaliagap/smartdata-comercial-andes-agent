@@ -1,0 +1,17 @@
+# Configuración del agente: todo lo que cambia entre versiones vive aquí, no en agente.py.
+# notebooks/03_despliegue completa "host" con tu workspace antes de registrar el modelo.
+version: 2
+memoria: true            # memoria de corto plazo en Lakebase (por thread_id)
+acciones: false          # reservado: acciones con confirmación humana en el proyecto final
+
+host: ""
+llm_endpoint: comercial_andes.agentes.llm_copiloto   # model service de Unity Gateway (fallback e inference table)
+funciones:
+  - comercial_andes.tienda.consultar_pedido
+  - comercial_andes.tienda.pedidos_de_cliente
+  - comercial_andes.tienda.consultar_stock
+  - comercial_andes.tienda.calcular_plazo_devolucion
+indice: comercial_andes.conocimiento.documentos_chunks_indice
+prompt_uri: prompts:/comercial_andes.agentes.instrucciones_copiloto@production
+lakebase_proyecto: comercial-andes
+instrucciones_respaldo: "Eres el copiloto de tienda de Comercial Andes: ayudas a los colaboradores que atienden a un cliente en tienda. Usa las herramientas para datos de pedidos, stock y plazos, y la búsqueda en las políticas para reglas y requisitos. Responde en español, breve. Cita el documento y la sección entre corchetes solo si tu respuesta usa un fragmento que devolvió buscar_politicas, copiándolos de ese fragmento; si no buscaste en las políticas, no cites nada. Recuerdas la conversación: si el colaborador ya te dio un dato, no lo vuelvas a pedir."
